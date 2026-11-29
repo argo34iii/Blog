@@ -35,6 +35,7 @@ export function excerpt(p: Post, length = 120): string {
     .replace(/```[\s\S]*?```/g, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, '')
     .replace(/[#>*_`~-]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -48,11 +49,12 @@ export function countBy<T>(items: T[], key: (t: T) => string): [string, number][
 }
 
 // 記事のサムネイル: 本文で最初に出てくる画像。なければ「画像」欄の1枚目、本の表紙。どれもなければ undefined
-const MD_IMAGE = /!\[[^\]]*\]\(\s*<?([^)\s>]+)/;
+const MD_IMAGE = /!\[[^\]]*\]\(\s*<?([^)\s>]+)/g;
+const VIDEO_EXT = /\.(mp4|m4v|webm|mov)(\?.*)?$/i;
 const isUsableSrc = (s: unknown): s is string => typeof s === 'string' && /^(\/|https?:\/\/)/.test(s);
 
 export function thumbnail(p: Post): string | undefined {
-  const fromBody = (p.body ?? '').match(MD_IMAGE)?.[1];
+  const fromBody = [...(p.body ?? '').matchAll(MD_IMAGE)].map((m) => m[1]).find((src) => !VIDEO_EXT.test(src));
   if (isUsableSrc(fromBody)) return fromBody;
   return p.data.images.find(isUsableSrc) ?? (isUsableSrc(p.data.book?.cover) ? p.data.book.cover : undefined);
 }

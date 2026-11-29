@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import remarkBreaks from 'remark-breaks';
 import remarkBlankLines from './src/lib/remark-blank-lines.mjs';
 import remarkPostImages from './src/lib/remark-post-images.mjs';
+import remarkMedia from './src/lib/remark-media.mjs';
 import sites from './src/data/sites.json' with { type: 'json' };
 
 // 1つのリポジトリから、ホームページとブログを別々のサイトとして書き出す。
@@ -42,7 +43,7 @@ export default defineConfig({
   outDir: target === 'home' ? './dist-home' : './dist',
   integrations: [siteRoutes],
   markdown: {
-    // 改行1つ → そのまま改行、空行を複数 → その分の余白、画像欄の画像を差し込む
-    remarkPlugins: [remarkBreaks, remarkBlankLines, remarkPostImages],
+    // 改行1つ → そのまま改行、空行を複数 → その分の余白、画像欄の画像を差し込む、動画・YouTube を表示
+    remarkPlugins: [remarkBreaks, remarkBlankLines, remarkPostImages, remarkMedia],
   },
 });
