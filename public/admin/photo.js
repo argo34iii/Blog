@@ -60,6 +60,23 @@
     lastCaret.set(ta, [pos, pos]);
   };
 
+  // ---- 戻るボタン ---------------------------------------------------------------
+  // Sveltia の戻るボタンはブラウザの履歴を使うが、iPhone の Safari ではページを再読み込みした後などに
+  // 履歴をたどれず、記事一覧に戻れないことがある。記事の編集画面では、履歴を使わず一覧へ直接移動する。
+  document.addEventListener(
+    'click',
+    (event) => {
+      const btn = event.target instanceof Element ? event.target.closest('button.back') : null;
+      if (!btn) return;
+      const m = location.hash.match(/^#\/collections\/([^/]+)\/(?:entries\/.+|new)$/);
+      if (!m) return; // 編集画面以外は元の動作のまま
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      location.hash = `#/collections/${m[1]}`;
+    },
+    true,
+  );
+
   // ---- 動画の変換 -------------------------------------------------------------
   const VIDEO = {
     maxSeconds: 60, // これより長い動画は YouTube を案内する
